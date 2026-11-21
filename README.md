@@ -7,7 +7,7 @@
   <br/>
 </div>
 
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://video-frame-extractor-ypuahusgncnfuzp5ekdebd.streamlit.app)
+[![Render App](https://video-frame-extractor-1pzj.onrender.com)
 [![GitHub stars](https://img.shields.io/github/stars/NeuralBishal/video-frame-extractor)](https://github.com/NeuralBishal/video-frame-extractor/stargazers)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
