@@ -3,11 +3,9 @@ Sidebar UI Components - Clean Language Selection
 """
 import streamlit as st
 from src.audio_processor import (
-    get_source_languages,
-    get_target_languages,
     get_language_name,
     get_language_flag,
-    is_tts_supported
+    is_tts_supported,
 )
 
 # ============================================
@@ -21,7 +19,7 @@ LANGUAGE_CATEGORIES = {
         "pa": "Punjabi", "ur": "Urdu", "or": "Odia", "as": "Assamese",
         "ne": "Nepali", "sd": "Sindhi", "sa": "Sanskrit", "ks": "Kashmiri",
         "kok": "Konkani", "mai": "Maithili", "sat": "Santali", "doi": "Dogri",
-        "mni": "Manipuri", "bodo": "Bodo", "si": "Sinhala", "dv": "Divehi", 
+        "mni": "Manipuri", "bodo": "Bodo", "si": "Sinhala", "dv": "Divehi"
     },
     "🇪🇺 European": {
         "en": "English", "es": "Spanish", "fr": "French", "de": "German",
@@ -49,9 +47,7 @@ LANGUAGE_CATEGORIES = {
     },
     "🇲🇾 Southeast Asian": {
         "ms": "Malay", "id": "Indonesian", "tl": "Filipino",
-        "th": "Thai", "vi": "Vietnamese", "km": "Khmer",
-        "lo": "Lao", "my": "Burmese", "jw": "Javanese",
-        "su": "Sundanese", "ceb": "Cebuano"
+        "jw": "Javanese", "su": "Sundanese", "ceb": "Cebuano"
     },
     "🌍 African": {
         "af": "Afrikaans", "am": "Amharic", "ha": "Hausa",
@@ -88,221 +84,181 @@ LANGUAGE_CATEGORIES = {
     "🌐 Other": {
         "eo": "Esperanto", "la": "Latin", "yi": "Yiddish",
         "co": "Corsican", "fy": "Frisian", "wo": "Wolof",
-        "hmn": "Hmong", "sa": "Sanskrit", "kok": "Konkani"
+        "hmn": "Hmong"
     }
 }
+
 
 def get_all_languages():
     """Get all languages from categories"""
     all_langs = {}
-    for category, langs in LANGUAGE_CATEGORIES.items():
+    for langs in LANGUAGE_CATEGORIES.values():
         all_langs.update(langs)
     return all_langs
 
+
 def render_language_selector(label, key_prefix, include_auto=True):
-    """
-    Clean language selector with dropdown categories
-    """
-    all_langs = get_all_languages()
+    """Clean language selector with dropdown categories"""
     category_names = list(LANGUAGE_CATEGORIES.keys())
-    
-    # Session state keys
+
     category_key = f"{key_prefix}_category"
     lang_key = f"{key_prefix}_lang"
-    
-    # Initialize session state
+
     if category_key not in st.session_state:
         st.session_state[category_key] = category_names[0]
-    
     if lang_key not in st.session_state:
-        st.session_state[lang_key] = "en" if include_auto else list(all_langs.keys())[0]
-    
-    # ============================================
-    # REGION SELECTOR - SCROLLABLE DROPDOWN
-    # ============================================
+        st.session_state[lang_key] = "en" if not include_auto else "auto"
+
     st.markdown(f"**{label}**")
-    
-    # Create a clean dropdown for categories (scrollable)
+
+    # Region selector — single key, no collision
     selected_category = st.selectbox(
         "Select Region",
         options=category_names,
         index=category_names.index(st.session_state[category_key]),
-        key=f"{key_prefix}_category_select",
-        label_visibility="collapsed"
+        key=category_key,
+        label_visibility="collapsed",
     )
-    
-    # Update session state
-    if selected_category != st.session_state[category_key]:
-        st.session_state[category_key] = selected_category
-        # Auto-select first language in new category
-        first_lang = list(LANGUAGE_CATEGORIES[selected_category].keys())[0]
-        st.session_state[lang_key] = first_lang
-        st.rerun()
-    
-    # Show region info
-    st.caption(f"📂 {st.session_state[category_key]}")
-    
-    # ============================================
-    # LANGUAGE SELECTOR - VERTICAL LIST
-    # ============================================
-    # Get languages for selected category
-    selected_category = st.session_state[category_key]
+
+    # Reset language when region changes
+    if selected_category != st.session_state.get(f"{key_prefix}_last_cat"):
+        st.session_state[f"{key_prefix}_last_cat"] = selected_category
+        first = list(LANGUAGE_CATEGORIES[selected_category].keys())[0]
+        st.session_state[lang_key] = first
+
+    st.caption(f"📂 {selected_category}")
+
     category_langs = LANGUAGE_CATEGORIES.get(selected_category, {})
-    
-    # Build options
+
     lang_options = {}
     if include_auto:
         lang_options["auto"] = "🔍 Auto-detect"
     lang_options.update(category_langs)
-    
-    # Create scrollable language list
+
     lang_codes = list(lang_options.keys())
-    lang_display = [f"{get_language_flag(code)} {name}" for code, name in lang_options.items()]
-    
-    # Find current index
-    current_lang = st.session_state[lang_key]
-    if current_lang not in lang_codes:
-        current_lang = lang_codes[0]
-        st.session_state[lang_key] = current_lang
-    
-    try:
-        current_index = lang_codes.index(current_lang)
-    except ValueError:
-        current_index = 0
-    
-    # Show language dropdown
-    selected_lang = st.selectbox(
+
+    current = st.session_state[lang_key]
+    if current not in lang_codes:
+        current = lang_codes[0]
+        st.session_state[lang_key] = current
+
+    st.selectbox(
         label="Select Language",
         options=lang_codes,
         format_func=lambda x: f"{get_language_flag(x)} {lang_options.get(x, x)}",
-        index=current_index,
-        key=f"{key_prefix}_lang_select",
-        label_visibility="collapsed"
+        index=lang_codes.index(current),
+        key=lang_key,
+        label_visibility="collapsed",
     )
-    
-    # Update session state
-    if selected_lang != st.session_state[lang_key]:
-        st.session_state[lang_key] = selected_lang
-    
-    # Show language count
+
     st.caption(f"🗣️ {len(category_langs)} languages available")
-    
-    # Show selected language prominently
-    if selected_lang != "auto":
+
+    final_lang = st.session_state[lang_key]
+    if final_lang != "auto":
         st.markdown(f"""
         <div style="
-            background: #e3f2fd; 
-            padding: 8px 12px; 
-            border-radius: 5px; 
+            background: #e3f2fd;
+            padding: 8px 12px;
+            border-radius: 5px;
             border-left: 4px solid #2196f3;
             margin-top: 5px;
         ">
-            <b>Selected:</b> {get_language_flag(selected_lang)} {lang_options.get(selected_lang, selected_lang)}
+            <b>Selected:</b> {get_language_flag(final_lang)} {lang_options.get(final_lang, final_lang)}
         </div>
         """, unsafe_allow_html=True)
-    
-    return st.session_state[lang_key]
+
+    return final_lang
+
 
 def render_sidebar():
     """Render the sidebar with all settings"""
     with st.sidebar:
         st.markdown("## ⚙️ Settings")
-        
-        # Extraction Settings
+
         st.markdown("### 📷 Extraction")
         frame_interval = st.slider(
             "Extract every N frame",
             min_value=1,
             max_value=120,
-            value=30
+            value=30,
         )
-        
         quality = st.slider(
             "JPEG Quality",
             min_value=30,
             max_value=100,
-            value=85
+            value=85,
         )
-        
+
+        # Initialize resize vars BEFORE the expander (fixes locals() hack)
+        resize_frames = False
+        resize_width = 1280
+        resize_height = 720
         with st.expander("🔄 Resize Options"):
             resize_frames = st.checkbox("Resize frames", value=False)
             if resize_frames:
-                col1, col2 = st.columns(2)
-                with col1:
-                    resize_width = st.number_input("Width", min_value=100, max_value=3840, value=1280)
-                with col2:
-                    resize_height = st.number_input("Height", min_value=100, max_value=2160, value=720)
-        
+                c1, c2 = st.columns(2)
+                with c1:
+                    resize_width = st.number_input(
+                        "Width", min_value=100, max_value=3840, value=1280
+                    )
+                with c2:
+                    resize_height = st.number_input(
+                        "Height", min_value=100, max_value=2160, value=720
+                    )
+
+        max_frames = 0
         with st.expander("⚙️ Advanced"):
             max_frames = st.number_input(
                 "Max frames (0=unlimited)",
                 min_value=0,
                 max_value=10000,
-                value=0
+                value=0,
             )
-        
+
         st.markdown("---")
         st.markdown("### 🌐 Language Settings")
-        
-        # ============================================
-        # SOURCE LANGUAGE
-        # ============================================
+
         st.markdown("#### 🎯 Source Language")
         st.caption("Language spoken in the video")
-        
         source_lang_code = render_language_selector(
-            "Source Language",
-            "source",
-            include_auto=True
+            "Source Language", "source", include_auto=True
         )
-        
+
         st.markdown("---")
-        
-        # ============================================
-        # TARGET LANGUAGE
-        # ============================================
+
         st.markdown("#### 🎯 Target Language")
         st.caption("Language to translate into")
-        
         target_lang_code = render_language_selector(
-            "Target Language",
-            "target",
-            include_auto=False
+            "Target Language", "target", include_auto=False
         )
-        
-        # Show TTS support
+
         if is_tts_supported(target_lang_code):
             st.success("✅ Audio generation supported")
         else:
             st.warning("⚠️ Audio will use English fallback")
-        
+
         target_lang_name = get_language_name(target_lang_code)
-        
+
         st.markdown("---")
-        
-        # ============================================
-        # AUDIO SETTINGS
-        # ============================================
         st.markdown("### 🎵 Audio Settings")
-        
         audio_speed = st.slider(
             "Audio Speed",
             min_value=50,
             max_value=200,
             value=100,
             step=10,
-            help="50% = slow, 100% = normal, 200% = fast"
+            help="50% = slow, 100% = normal, 200% = fast",
         )
-    
+
     return {
         'frame_interval': frame_interval,
         'quality': quality,
         'resize_frames': resize_frames,
-        'resize_width': resize_width if 'resize_width' in locals() else 1280,
-        'resize_height': resize_height if 'resize_height' in locals() else 720,
+        'resize_width': resize_width,
+        'resize_height': resize_height,
         'max_frames': max_frames,
         'source_lang': source_lang_code,
         'target_lang_code': target_lang_code,
         'target_lang_name': target_lang_name,
-        'audio_speed': audio_speed
+        'audio_speed': audio_speed,
     }

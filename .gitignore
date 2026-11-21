@@ -63,8 +63,6 @@ frames_*.zip
 # ============================================
 # Docker
 # ============================================
-Dockerfile
-.dockerignore
 
 # ============================================
 # Testing
@@ -86,3 +84,29 @@ dist/
 build/
 *.egg-info/
 *.whl
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+
+# App-generated artifacts
+temp/
+frames/
+output/
+*.srt
+transcript.txt
+transcript.pdf
+transcript.pptx
+transcript_audio_*.mp3
+temp_audio.wav
+.streamlit/secrets.toml
+
+# Test media
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm

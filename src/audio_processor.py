@@ -16,17 +16,20 @@ import time
 # ============================================
 
 def get_api_key():
-    """Get Groq API key from Streamlit secrets"""
+    """Get Groq API key from env var (Render) or Streamlit secrets (local)."""
+    # 1. Render environment variable
+    api_key = os.environ.get("GROQ_API_KEY")
+    if api_key:
+        return api_key
+    # 2. Streamlit secrets (local dev)
     try:
         api_key = st.secrets.get("GROQ_API_KEY", None)
         if api_key:
             return api_key
-        else:
-            st.warning("⚠️ Groq API key not found in secrets. Using Google Translate fallback.")
-            return None
-    except Exception as e:
-        st.warning(f"⚠️ Error reading secrets: {str(e)}. Using Google Translate fallback.")
-        return None
+    except Exception:
+        pass
+    st.warning("⚠️ GROQ_API_KEY not found. Translation/transcription will use fallback.")
+    return None
 
 # ============================================
 # AUDIO EXTRACTION
@@ -47,6 +50,74 @@ def extract_audio_from_video(video_path, audio_path="temp_audio.wav"):
         st.error(f"Audio extraction failed: {str(e)}")
         return None
 
+
+# ============================================
+# GROQ WHISPER TRANSCRIPTION
+# ============================================
+
+def transcribe_audio(audio_path, language=None, model="whisper-large-v3"):
+    """
+    Transcribe audio using Groq's Whisper API.
+    Returns: {"text": str, "segments": [{"start", "end", "text"}, ...]}
+    Segments are converted to the format the rest of the app expects.
+    """
+    try:
+        api_key = get_api_key()
+        if not api_key:
+            raise ValueError("GROQ_API_KEY not configured")
+
+        url = "https://api.groq.com/openai/v1/audio/transcriptions"
+
+        with open(audio_path, "rb") as f:
+            files = {"file": (os.path.basename(audio_path), f, "audio/wav")}
+            data = {
+                "model": model,
+                "response_format": "verbose_json",
+                "timestamp_granularities[]": "segment",
+            }
+            if language and language != "auto":
+                data["language"] = language
+
+            response = requests.post(
+                url,
+                headers={"Authorization": f"Bearer {api_key}"},
+                files=files,
+                data=data,
+                timeout=600,
+            )
+
+        if response.status_code != 200:
+            raise RuntimeError(f"Groq Whisper API error {response.status_code}: {response.text[:300]}")
+
+        result = response.json()
+
+        # Groq returns segments with start/end/text already
+        segments = []
+        for seg in result.get("segments", []):
+            segments.append({
+                "start": float(seg.get("start", 0)),
+                "end": float(seg.get("end", 0)),
+                "text": seg.get("text", "").strip(),
+            })
+
+        # Groq may not populate segments for some formats — fall back to one segment
+        if not segments:
+            segments = [{
+                "start": 0.0,
+                "end": float(result.get("duration", 0)),
+                "text": result.get("text", "").strip(),
+            }]
+
+        return {
+            "text": result.get("text", "").strip(),
+            "segments": segments,
+        }
+
+    except requests.exceptions.Timeout:
+        raise RuntimeError("Groq Whisper API timed out — try a shorter video")
+    except Exception as e:
+        raise RuntimeError(f"Transcription failed: {str(e)}")
+
 # ============================================
 # LANGUAGE SUPPORT - COMPLETE DICTIONARIES
 # ============================================
@@ -62,7 +133,6 @@ WHISPER_LANGUAGES = {
     'ks': 'Kashmiri 🇮🇳', 'kok': 'Konkani 🇮🇳', 'mai': 'Maithili 🇮🇳',
     'sat': 'Santali 🇮🇳', 'doi': 'Dogri 🇮🇳', 'mni': 'Manipuri 🇮🇳',
     'bodo': 'Bodo 🇮🇳', 'si': 'Sinhala 🇱🇰', 'dv': 'Divehi 🇲🇻',
-    
     # European Languages
     'en': 'English 🇬🇧', 'es': 'Spanish 🇪🇸', 'fr': 'French 🇫🇷',
     'de': 'German 🇩🇪', 'it': 'Italian 🇮🇹', 'pt': 'Portuguese 🇵🇹',
@@ -177,7 +247,7 @@ def get_language_name(code):
         'pa': 'Punjabi', 'ur': 'Urdu', 'or': 'Odia', 'as': 'Assamese',
         'ne': 'Nepali', 'sd': 'Sindhi', 'si': 'Sinhala', 'dv': 'Divehi',
         'sa': 'Sanskrit', 'ks': 'Kashmiri', 'kok': 'Konkani', 'mai': 'Maithili',
-        'sat': 'Santali', 'doi': 'Dogri', 'mni': 'Manipuri', 'bodo': 'Bodo', 
+        'sat': 'Santali', 'doi': 'Dogri', 'mni': 'Manipuri', 'bodo': 'Bodo',
         'en': 'English', 'es': 'Spanish', 'fr': 'French', 'de': 'German',
         'it': 'Italian', 'pt': 'Portuguese', 'nl': 'Dutch', 'pl': 'Polish',
         'ru': 'Russian', 'uk': 'Ukrainian', 'ro': 'Romanian', 'bg': 'Bulgarian',
