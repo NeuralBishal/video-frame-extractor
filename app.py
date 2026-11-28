@@ -168,15 +168,14 @@ def process_video_to_text(video_path, video_filename, settings):
         translated_segments = None
 
         if translate_to_target and target_lang_code != 'en':
-            progress_text.text(f"🌐 Translating to {target_lang_name}...")
-            translated_text = translate_text(
-                full_text, target_lang_code, source_lang=source_lang
-            )
-            translated_segments = translate_segments(
-                segments, target_lang_code, source_lang=source_lang
-            )
+            progress_text.text(f"🌐 Translating and structuring with AI...")
+            # Only run the AI prompt ONCE on the full text to get the structured output
+            translated_text = translate_text(full_text, target_lang_code, source_lang=source_lang)
+            
+            # Since we are generating a presentation, we don't need segments
+            translated_segments = [] 
             final_text = translated_text
-            final_segments = translated_segments
+            final_segments = []
         else:
             final_text = full_text
             final_segments = segments

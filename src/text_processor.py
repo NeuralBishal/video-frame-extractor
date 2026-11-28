@@ -4,57 +4,84 @@ Text Processing Module - Structuring & Simplification
 import re
 
 def structure_transcript(transcript_text, segments=None):
-    """Structure the transcript into sections with topics"""
-    sentences = re.split(r'(?<=[.!?])\s+', transcript_text)
+    """Structure the transcript into sections with topics (Intelligent Parse)"""
     
-    topics = {
-        'Introduction': ['hello', 'welcome', 'introduction', 'today', 'going to'],
-        'Main Content': ['now', 'first', 'second', 'next', 'then', 'finally'],
-        'Summary': ['summary', 'conclusion', 'finally', 'in conclusion', 'to summarize'],
-        'Examples': ['example', 'for instance', 'such as', 'like'],
-        'Key Points': ['important', 'key point', 'remember', 'note that']
-    }
-    
+    # Default fallback structure
     structured = {
-        'title': 'Video Transcript',
+        'title': 'Video Analysis',
         'sections': [],
         'key_points': [],
-        'summary': ''
+        'summary': '',
+        'flowchart': 'Start -> Process -> End'
     }
     
-    current_section = {'title': 'Content', 'points': []}
-    key_points = []
+    # Try to parse the AI formatted output
+    current_section = None
+    in_flowchart = False
     
-    for sentence in sentences:
-        sentence = sentence.strip()
-        if not sentence:
+    lines = transcript_text.split('\n')
+    
+    for line in lines:
+        line = line.strip()
+        if not line:
             continue
             
-        is_key_point = any(kw in sentence.lower() for kw in ['important', 'key', 'remember', 'note', 'crucial'])
-        if is_key_point:
-            key_points.append(sentence)
-        
-        assigned = False
-        for topic, keywords in topics.items():
-            if any(kw in sentence.lower() for kw in keywords):
-                if current_section['points']:
-                    structured['sections'].append(current_section)
-                current_section = {'title': topic, 'points': [sentence]}
-                assigned = True
-                break
-        
-        if not assigned:
-            current_section['points'].append(sentence)
-    
-    if current_section['points']:
+        if line.startswith('TITLE:'):
+            structured['title'] = line.replace('TITLE:', '').strip()
+            
+        elif line.startswith('SUMMARY:'):
+            structured['summary'] = line.replace('SUMMARY:', '').strip()
+            
+        elif line.startswith('FLOWCHART:'):
+            in_flowchart = True
+            structured['flowchart'] = ''
+            
+        elif line.startswith('SECTION'):
+            in_flowchart = False
+            # Start a new section
+            section_title = line.split(':', 1)[1].strip() if ':' in line else line
+            if current_section:
+                structured['sections'].append(current_section)
+            current_section = {'title': section_title, 'points': []}
+            
+        elif line.startswith('-') and current_section is not None:
+            # Add bullet point to current section
+            point = line.lstrip('- ').strip()
+            current_section['points'].append(point)
+            # Add to key points if it's short/impactful
+            if len(point) < 100:
+                structured['key_points'].append(point)
+                
+        elif in_flowchart and ('->' in line or '-->' in line):
+            # Capture flowchart syntax
+            structured['flowchart'] += line + '\n'
+                
+    # Add the last section
+    if current_section:
         structured['sections'].append(current_section)
-    
-    if len(sentences) > 5:
-        structured['summary'] = ' '.join(sentences[:2] + sentences[-2:])
-    else:
-        structured['summary'] = transcript_text[:200] + ('...' if len(transcript_text) > 200 else '')
-    
-    structured['key_points'] = key_points[:10]
+        
+    # Fallback if AI didn't output the format correctly 
+    # (e.g. if fallback Google Translate was used or prompt failed)
+    if not structured['sections']:
+        sentences = re.split(r'(?<=[.!?])\s+', transcript_text)
+        structured['title'] = 'Video Transcript Summary'
+        structured['summary'] = ' '.join(sentences[:3]) + "..."
+        current_section = {'title': 'Content Overview', 'points': []}
+        
+        for sentence in sentences:
+            if len(sentence) > 20 and len(sentence) < 300:
+                current_section['points'].append(sentence)
+            if len(current_section['points']) >= 5:
+                structured['sections'].append(current_section)
+                current_section = {'title': f'Content Part {len(structured["sections"]) + 1}', 'points': []}
+                
+        if current_section['points']:
+            structured['sections'].append(current_section)
+
+    # Limit sections and points so it fits nicely on slides/pages
+    structured['sections'] = structured['sections'][:8]
+    structured['key_points'] = structured['key_points'][:5]
+
     return structured
 
 def simplify_english(text):

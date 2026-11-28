@@ -391,20 +391,29 @@ def translate_with_groq(text, target_lang, source_lang="auto", context="educatio
         target_lang_name = get_language_name(target_lang)
         source_lang_name = get_language_name(source_lang) if source_lang != "auto" else "the original language"
         
-        prompt = f"""You are a professional translator specializing in educational and business content.
-
+        prompt = f"""You are an expert presentation designer and multilingual translator.
 Source Language: {source_lang_name}
 Target Language: {target_lang_name}
-Context: {context}
 
-Please translate the following text accurately while:
-1. Maintaining the original meaning and intent
-2. Using natural, fluent language in the target language
-3. Preserving technical terms when appropriate
-4. Adapting cultural references if needed
-5. Keeping the tone professional and clear
+Your task is to translate and summarize the following text into {target_lang_name}. DO NOT translate word-for-word. Extract the core arguments, insights, and structure.
 
-Text to translate:
+Format your response EXACTLY like this:
+TITLE: [A short, descriptive title of the video]
+SUMMARY: [A 3-sentence executive summary]
+SECTIONS:
+SECTION 1: [Topic of first part]
+- [Key point 1]
+- [Key point 2]
+SECTION 2: [Topic of second part]
+- [Key point 1]
+- [Key point 2]
+
+FLOWCHART:
+Node1 -> Node2
+Node2 -> Node3
+Node3 -> Node4
+
+Text to analyze:
 """
         
         url = "https://api.groq.com/openai/v1/chat/completions"
