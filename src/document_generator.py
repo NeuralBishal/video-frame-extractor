@@ -4,7 +4,6 @@ Document Generation Module - PDF & PPTX
 import streamlit as st
 import time
 import os
-import glob
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -18,34 +17,25 @@ def generate_pdf(structured_content, output_path="transcript.pdf"):
     """Generate a PDF from structured content (Supports all languages)"""
     try:
         # --- FONT REGISTRATION ---
+        # Get the absolute directory of THIS python file (src/)
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        regular_font_path = os.path.join(current_dir, 'fonts', 'NotoSans-Regular.ttf')
+        bold_font_path = os.path.join(current_dir, 'fonts', 'NotoSans-Bold.ttf')
+        
         font_name = 'Helvetica'
         bold_font = 'Helvetica-Bold'
-        
-        # Search dynamically for the font file
-        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        regular_search = os.path.join(base_dir, 'assets', 'fonts', 'NotoSans-Regular.ttf')
-        
-        # If not found there, check the working directory
-        if not os.path.exists(regular_search):
-            regular_search = os.path.join(os.getcwd(), 'assets', 'fonts', 'NotoSans-Regular.ttf')
-            
-        bold_search = regular_search.replace('Regular', 'Bold')
 
-        print(f"DEBUG: Looking for font at {regular_search}")
-        
-        if os.path.exists(regular_search):
-            print("DEBUG: Found Regular Font!")
-            pdfmetrics.registerFont(TTFont('NotoSans', regular_search))
+        if os.path.exists(regular_font_path):
+            pdfmetrics.registerFont(TTFont('NotoSans', regular_font_path))
             font_name = 'NotoSans'
-            
-            if os.path.exists(bold_search):
-                pdfmetrics.registerFont(TTFont('NotoSans-Bold', bold_search))
-                bold_font = 'NotoSans-Bold'
-            else:
-                bold_font = 'NotoSans'
         else:
-            print("DEBUG: Font NOT FOUND. Falling back to Helvetica.")
-            st.warning("⚠️ NotoSans font not found in container. Falling back to Helvetica.")
+            st.error(f"❌ Font missing at: {regular_font_path}")
+
+        if os.path.exists(bold_font_path):
+            pdfmetrics.registerFont(TTFont('NotoSans-Bold', bold_font_path))
+            bold_font = 'NotoSans-Bold'
+        else:
+            bold_font = font_name
 
         # --- DOCUMENT SETUP ---
         doc = SimpleDocTemplate(
@@ -84,13 +74,19 @@ def generate_pdf(structured_content, output_path="transcript.pdf"):
         
         story = []
         
-        # Build the content (Using escape() to prevent XML parsing errors with special characters)
-        title = escape(structured_content.get('title', 'Video Transcript'))
+        def clean_text(text):
+            """Remove markdown asterisks and escape XML characters"""
+            if not text: return ""
+            text = text.replace('**', '').replace('*', '')
+            return escape(text)
+
+        # Build the content
+        title = clean_text(structured_content.get('title', 'Video Transcript'))
         story.append(Paragraph(title, title_style))
         story.append(Spacer(1, 12))
         
         if structured_content.get('summary'):
-            summary_text = escape(structured_content['summary'])
+            summary_text = clean_text(structured_content['summary'])
             story.append(Paragraph('Summary', heading_style))
             story.append(Paragraph(summary_text, body_style))
             story.append(Spacer(1, 12))
@@ -98,14 +94,14 @@ def generate_pdf(structured_content, output_path="transcript.pdf"):
         if structured_content.get('key_points'):
             story.append(Paragraph('Key Points', heading_style))
             for point in structured_content['key_points'][:10]:
-                story.append(Paragraph(f'• {escape(point)}', key_point_style))
+                story.append(Paragraph(f'• {clean_text(point)}', key_point_style))
             story.append(Spacer(1, 12))
         
         for section in structured_content.get('sections', []):
-            sec_title = escape(section["title"])
+            sec_title = clean_text(section["title"])
             story.append(Paragraph(sec_title, heading_style))
             for point in section['points']:
-                story.append(Paragraph(escape(point), body_style))
+                story.append(Paragraph(clean_text(point), body_style))
             story.append(Spacer(1, 8))
         
         doc.build(story)
@@ -116,16 +112,19 @@ def generate_pdf(structured_content, output_path="transcript.pdf"):
         return None
 
 def generate_pptx(structured_content, output_path="transcript.pptx"):
-    # ... (Keep your PPTX function exactly as it was) ...
+    """Generate a PPTX presentation from structured content"""
     try:
         from pptx import Presentation
         from pptx.util import Pt
         
         prs = Presentation()
         
+        def clean_text(text):
+            return text.replace('**', '').replace('*', '') if text else ""
+
         # Title slide
         title_slide = prs.slides.add_slide(prs.slide_layouts[0])
-        title_slide.shapes.title.text = structured_content.get('title', 'Video Transcript')
+        title_slide.shapes.title.text = clean_text(structured_content.get('title', 'Video Transcript'))
         if len(title_slide.placeholders) > 1:
             subtitle = title_slide.placeholders[1]
             subtitle.text = f"Generated by Video Frame Extractor Pro\n{time.strftime('%B %d, %Y')}"
@@ -135,7 +134,7 @@ def generate_pptx(structured_content, output_path="transcript.pptx"):
             summary_slide = prs.slides.add_slide(prs.slide_layouts[1])
             summary_slide.shapes.title.text = "Summary"
             content = summary_slide.placeholders[1]
-            content.text_frame.text = structured_content['summary']
+            content.text_frame.text = clean_text(structured_content['summary'])
         
         # Key Points slide
         if structured_content.get('key_points'):
@@ -146,7 +145,7 @@ def generate_pptx(structured_content, output_path="transcript.pptx"):
             text_frame.text = ""
             for point in structured_content['key_points'][:8]:
                 p = text_frame.add_paragraph()
-                p.text = point
+                p.text = clean_text(point)
                 p.level = 0
                 p.font.size = Pt(18)
                 p.space_after = Pt(6)
@@ -155,13 +154,13 @@ def generate_pptx(structured_content, output_path="transcript.pptx"):
         for section in structured_content.get('sections', []):
             if not section['points']: continue
             slide = prs.slides.add_slide(prs.slide_layouts[1])
-            slide.shapes.title.text = section['title']
+            slide.shapes.title.text = clean_text(section['title'])
             content = slide.placeholders[1]
             text_frame = content.text_frame
             text_frame.text = ""
             for point in section['points'][:5]:
                 p = text_frame.add_paragraph()
-                p.text = point
+                p.text = clean_text(point)
                 p.level = 0
                 p.font.size = Pt(16)
                 p.space_after = Pt(4)
