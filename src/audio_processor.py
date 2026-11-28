@@ -428,13 +428,13 @@ Text to translate:
                     time.sleep(0.3)  # Small delay between chunks
                 
                 payload = {
-                    "model": "llama-3.3-70b-versatile",
+                    "model": "openai/gpt-oss-120b",
                     "messages": [
                         {"role": "system", "content": prompt},
                         {"role": "user", "content": chunk}
                     ],
                     "temperature": 0.3,
-                    "max_tokens": 2000
+                    "max_tokens": 4000
                 }
                 
                 response = requests.post(url, headers=headers, json=payload, timeout=60)
@@ -466,7 +466,7 @@ Text to translate:
                     {"role": "user", "content": text}
                 ],
                 "temperature": 0.3,
-                "max_tokens": 2000
+                "max_tokens": 4000
             }
             
             response = requests.post(url, headers=headers, json=payload, timeout=60)
