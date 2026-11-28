@@ -3,23 +3,45 @@ Document Generation Module - PDF & PPTX
 """
 import streamlit as st
 import time
+import os
+from reportlab.lib.pagesizes import A4
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
+from reportlab.lib import colors
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 
 def generate_pdf(structured_content, output_path="transcript.pdf"):
-    """Generate a PDF from structured content"""
+    """Generate a PDF from structured content (Supports all languages)"""
     try:
-        from reportlab.lib.pagesizes import A4
-        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
-        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-        from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY
-        from reportlab.lib import colors
+        # --- FONT REGISTRATION ---
+        # We load the Noto font from the local assets folder
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        font_path = os.path.join(base_dir, 'assets', 'fonts', 'NotoSans-Regular.ttf')
+        bold_font_path = os.path.join(base_dir, 'assets', 'fonts', 'NotoSans-Bold.ttf')
         
+        if os.path.exists(font_path):
+            pdfmetrics.registerFont(TTFont('NotoSans', font_path))
+            font_name = 'NotoSans'
+        else:
+            st.warning("⚠️ NotoSans font not found in assets. Falling back to Helvetica (may break non-English text).")
+            font_name = 'Helvetica'
+
+        if os.path.exists(bold_font_path):
+            pdfmetrics.registerFont(TTFont('NotoSans-Bold', bold_font_path))
+            bold_font = 'NotoSans-Bold'
+        else:
+            bold_font = font_name
+
+        # --- DOCUMENT SETUP ---
         doc = SimpleDocTemplate(
             output_path,
             pagesize=A4,
-            rightMargin=72,
-            leftMargin=72,
-            topMargin=72,
-            bottomMargin=72
+            rightMargin=50,
+            leftMargin=50,
+            topMargin=50,
+            bottomMargin=50
         )
         
         styles = getSampleStyleSheet()
@@ -27,7 +49,8 @@ def generate_pdf(structured_content, output_path="transcript.pdf"):
         title_style = ParagraphStyle(
             'CustomTitle',
             parent=styles['Heading1'],
-            fontSize=24,
+            fontName=bold_font,
+            fontSize=22,
             textColor=colors.HexColor('#2c3e50'),
             alignment=TA_CENTER,
             spaceAfter=30
@@ -36,6 +59,7 @@ def generate_pdf(structured_content, output_path="transcript.pdf"):
         heading_style = ParagraphStyle(
             'CustomHeading',
             parent=styles['Heading2'],
+            fontName=bold_font,
             fontSize=16,
             textColor=colors.HexColor('#34495e'),
             spaceBefore=20,
@@ -45,43 +69,48 @@ def generate_pdf(structured_content, output_path="transcript.pdf"):
         body_style = ParagraphStyle(
             'CustomBody',
             parent=styles['Normal'],
+            fontName=font_name,
             fontSize=11,
             alignment=TA_JUSTIFY,
             spaceAfter=6,
-            leading=14
+            leading=16
         )
         
         key_point_style = ParagraphStyle(
             'KeyPoint',
             parent=styles['Normal'],
+            fontName=font_name,
             fontSize=11,
             textColor=colors.HexColor('#8e44ad'),
             leftIndent=20,
             bulletIndent=10,
-            spaceAfter=4
+            spaceAfter=4,
+            leading=16
         )
         
         story = []
         
-        story.append(Paragraph(structured_content.get('title', 'Video Transcript'), title_style))
+        # Build the content
+        title = structured_content.get('title', 'Video Transcript')
+        story.append(Paragraph(title, title_style))
         story.append(Spacer(1, 12))
         
         if structured_content.get('summary'):
-            story.append(Paragraph('<b>Summary</b>', heading_style))
+            story.append(Paragraph('Summary', heading_style))
             story.append(Paragraph(structured_content['summary'], body_style))
             story.append(Spacer(1, 12))
         
         if structured_content.get('key_points'):
-            story.append(Paragraph('<b>Key Points</b>', heading_style))
+            story.append(Paragraph('Key Points', heading_style))
             for point in structured_content['key_points'][:10]:
                 story.append(Paragraph(f'• {point}', key_point_style))
             story.append(Spacer(1, 12))
         
         for section in structured_content.get('sections', []):
-            story.append(Paragraph(f'<b>{section["title"]}</b>', heading_style))
+            story.append(Paragraph(section["title"], heading_style))
             for point in section['points']:
                 story.append(Paragraph(point, body_style))
-            story.append(Spacer(1, 6))
+            story.append(Spacer(1, 8))
         
         doc.build(story)
         return output_path
@@ -101,7 +130,7 @@ def generate_pptx(structured_content, output_path="transcript.pptx"):
         # Title slide
         title_slide = prs.slides.add_slide(prs.slide_layouts[0])
         title_slide.shapes.title.text = structured_content.get('title', 'Video Transcript')
-        if prs.slide_layouts[0].placeholders:
+        if len(title_slide.placeholders) > 1:
             subtitle = title_slide.placeholders[1]
             subtitle.text = f"Generated by Video Frame Extractor Pro\n{time.strftime('%B %d, %Y')}"
         
