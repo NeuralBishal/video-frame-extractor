@@ -154,12 +154,14 @@ def process_video_to_text(video_path, video_filename, settings):
         )
         segments = result["segments"]
         full_text = result["text"]
-        detected_lang = result.get("detected_language", source_lang)  # <--- NEW
+        detected_lang = result.get("detected_language", source_lang)
         
-        # If source was "auto", use the detected language for the rest of the pipeline
         if source_lang == "auto" and detected_lang != "unknown":
+            # Save the detected language to session state so the UI can display it later
+            st.session_state["detected_lang_name"] = get_language_name(detected_lang)
+            st.session_state["detected_lang_flag"] = get_language_flag(detected_lang)
             st.info(f"🌐 Auto-detected source language: {get_language_name(detected_lang)}")
-            source_lang = detected_lang  # Override 'auto' with the real language
+            source_lang = detected_lang
         progress_text.text("📊 Processing content...")
 
         if simplify_text_flag:
@@ -445,6 +447,11 @@ def display_results(result, video_filename, settings):
 
 def clear_uploader_callback():
     st.session_state["uploader_key_counter"] += 1
+    # Clear detected language memory so next upload starts fresh
+    if "detected_lang_name" in st.session_state:
+        del st.session_state["detected_lang_name"]
+    if "detected_lang_flag" in st.session_state:
+        del st.session_state["detected_lang_flag"]
 
 def main():
     """Main application entry point"""
@@ -518,10 +525,18 @@ def main():
             source_flag = get_language_flag(settings['source_lang'])
             target_flag = get_language_flag(settings['target_lang_code'])
 
+            # ============================================
+            # DYNAMIC LANGUAGE SUMMARY BOX
+            # ============================================
+            if settings['source_lang'] == 'auto' and 'detected_lang_name' in st.session_state:
+                source_display = f"🔍 Auto-detected ({st.session_state['detected_lang_flag']} {st.session_state['detected_lang_name']})"
+            else:
+                source_display = f"{source_flag} {get_language_name(settings['source_lang'])}"
+
             st.markdown(f"""
             <div class="info-box">
                 <strong>🌐 Language Settings Summary:</strong><br>
-                • 🎯 Source: {source_flag} {get_language_name(settings['source_lang'])} {'(Auto-detect)' if settings['source_lang'] == 'auto' else ''}<br>
+                • 🎯 Source: {source_display}<br>
                 • 🌍 Target: {target_flag} {settings['target_lang_name']}<br>
                 • 🎵 Audio Output: {'Translated audio' if generate_translated_audio else 'Original audio'}<br>
                 • ✨ Simplification: {'Enabled' if simplify_text else 'Disabled'}
@@ -630,7 +645,7 @@ def main():
                                     file_name=f"frames_{os.path.splitext(video_filename)[0]}.zip",
                                     mime="application/zip",
                                     use_container_width=True,
-                                    on_click = "ignore"
+                                    on_click="ignore"
                                 )
 
                             st.markdown("## 🖼️ Frame Gallery")
@@ -679,7 +694,6 @@ def main():
                 clear_uploader_callback()
                 
                 # 4. Rerun
-
                 st.rerun()
         except Exception as e:
             st.error(f"Error loading video: {str(e)}")
