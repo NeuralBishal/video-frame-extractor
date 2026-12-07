@@ -425,6 +425,9 @@ def display_results(result, video_filename, settings):
     st.session_state["prev_outputs"] = [p for p in paths_to_keep if p]
 
 
+def clear_uploader_callback():
+    st.session_state["video_uploader"] = None
+
 def main():
     """Main application entry point"""
     _cleanup_previous_render()   # purge files from the previous render
@@ -639,26 +642,21 @@ def main():
             else:
                 st.warning("⚠️ Video duration is 0. Cannot display timeline.")
 
-            if st.button("🗑️ Clear Video", use_container_width=True):
-                # 1. Delete the temp file from the OS
+            if st.button("🗑️ Clear Video", use_container_width=True, on_click=clear_uploader_callback):
                 if video_path and os.path.exists(video_path):
                     try:
                         os.unlink(video_path)
                     except Exception:
                         pass
                 
-                # 2. Clear the Streamlit file uploader cache
-                st.session_state["video_uploader"] = None
-                
-                # 3. Clear any lingering results
+                # Clear any lingering results
                 if "prev_outputs" in st.session_state:
                     st.session_state["prev_outputs"] = []
                 if "prev_zips" in st.session_state:
                     st.session_state["prev_zips"] = []
                 
-                # 4. Rerun
                 st.rerun()
-                
+
         except Exception as e:
             st.error(f"Error loading video: {str(e)}")
             if video_path and os.path.exists(video_path):
