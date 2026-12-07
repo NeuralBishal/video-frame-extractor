@@ -167,18 +167,24 @@ def process_video_to_text(video_path, video_filename, settings):
         translated_text = None
         translated_segments = None
 
+        literal_translation_for_audio = None
+        
         if translate_to_target and target_lang_code != 'en':
-            progress_text.text(f"🌐 Translating and structuring with AI...")
-            # Only run the AI prompt ONCE on the full text to get the structured output
+            progress_text.text(f"🌐 Translating for documents (Summary)...")
+            # This generates the structured summary for PDF/PPTX
             translated_text = translate_text(full_text, target_lang_code, source_lang=source_lang)
             
-            # Since we are generating a presentation, we don't need segments
+            # Generates the exact, line-by-line translation for TTS audio
+            progress_text.text(f"🎙️ Translating for audio (Literal)...")
+            literal_translation_for_audio = translate_text_literal(full_text, target_lang_code, source_lang=source_lang)
+            
             translated_segments = [] 
             final_text = translated_text
             final_segments = []
         else:
             final_text = full_text
             final_segments = segments
+            literal_translation_for_audio = full_text # Just use original if no translation needed
 
         progress_text.text("📝 Structuring content for documents...")
         structured = structure_transcript(final_text, final_segments)
@@ -228,14 +234,14 @@ def process_video_to_text(video_path, video_filename, settings):
             if translate_to_target and target_lang_code != 'en' and translated_text:
                 progress_text.text(f"🎵 Generating audio in {target_lang_name}...")
                 audio_paths['translated'] = generate_audio_by_language(
-                    translated_text,
+                    literal_translation_for_audio,
                     f"transcript_audio_{target_lang_code}.mp3",
                     target_lang_code
                 )
                 if not audio_paths['translated']:
                     st.warning(f"Audio in {target_lang_name} failed. Trying English...")
                     audio_paths['translated'] = generate_audio_by_language(
-                        translated_text,
+                        literal_translation_for_audio,
                         f"transcript_audio_{target_lang_code}_en.mp3",
                         'en'
                     )

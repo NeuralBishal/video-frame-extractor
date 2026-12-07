@@ -380,6 +380,53 @@ def translate_text_google(text, target_lang):
         st.error(f"Google Translate error: {str(e)}")
         return text
 
+def translate_text_literal(text, target_lang, source_lang="auto"):
+    """Translate using Groq WITHOUT summarizing. Good for audio TTS."""
+    try:
+        api_key = get_api_key()
+        if not api_key:
+            return translate_text_google(text, target_lang)
+            
+        target_lang_name = get_language_name(target_lang)
+        source_lang_name = get_language_name(source_lang) if source_lang != "auto" else "the original language"
+        
+        prompt = f"""You are a professional translator. 
+Translate the following text from {source_lang_name} to {target_lang_name}.
+DO NOT summarize. Translate every sentence literally and accurately. 
+Keep the same tone and meaning.
+
+Text to translate:
+"""
+        
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        headers = {
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json"
+        }
+        
+        payload = {
+            "model": "openai/gpt-oss-120b",
+            "messages": [
+                {"role": "system", "content": prompt},
+                {"role": "user", "content": text}
+            ],
+            "temperature": 0.1, # Lower temperature for literal translation
+            "max_tokens": 4000
+        }
+        
+        response = requests.post(url, headers=headers, json=payload, timeout=60)
+        
+        if response.status_code == 200:
+            data = response.json()
+            return data['choices'][0]['message']['content'].strip()
+        else:
+            # Fallback to Google Translate if Groq fails
+            return translate_text_google(text, target_lang)
+
+    except Exception as e:
+        st.warning(f"Literal translation failed: {e}. Using Google fallback.")
+        return translate_text_google(text, target_lang)
+
 def translate_with_groq(text, target_lang, source_lang="auto", context="educational video content"):
     """Translate using Groq API - Fast and Free"""
     try:
