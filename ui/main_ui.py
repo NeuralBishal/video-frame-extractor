@@ -47,7 +47,8 @@ def render_video_input():
     uploaded_file = st.file_uploader(
         "Choose a video file",
         type=['mp4', 'avi', 'mov', 'mkv', 'webm', 'flv', 'm4v'],
-        help="Supported formats: MP4, AVI, MOV, MKV, WEBM, FLV"
+        help="Supported formats: MP4, AVI, MOV, MKV, WEBM, FLV",
+        key="video_uploader"
     )
 
     video_path = None
