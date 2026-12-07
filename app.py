@@ -307,7 +307,8 @@ def display_results(result, video_filename, settings):
                     data=f,
                     file_name=f"{os.path.splitext(video_filename)[0]}_original.srt",
                     mime="text/plain",
-                    use_container_width=True
+                    use_container_width=True,
+                    on_click = "ignore"
                 )
 
     with doc_cols[1]:
@@ -318,7 +319,8 @@ def display_results(result, video_filename, settings):
                     data=f,
                     file_name=f"{os.path.splitext(video_filename)[0]}_{result['target_lang_code']}.srt",
                     mime="text/plain",
-                    use_container_width=True
+                    use_container_width=True,
+                    on_click = "ignore"
                 )
         else:
             st.info("No translation available")
@@ -331,7 +333,8 @@ def display_results(result, video_filename, settings):
                     data=f,
                     file_name=f"{os.path.splitext(video_filename)[0]}_transcript.txt",
                     mime="text/plain",
-                    use_container_width=True
+                    use_container_width=True,
+                    on_click = "ignore"
                 )
 
     if result['pdf_path'] and os.path.exists(result['pdf_path']):
@@ -341,7 +344,8 @@ def display_results(result, video_filename, settings):
                 data=f,
                 file_name=f"{os.path.splitext(video_filename)[0]}_transcript.pdf",
                 mime="application/pdf",
-                use_container_width=True
+                use_container_width=True,
+                on_click = "ignore"
             )
 
     if result['pptx_path'] and os.path.exists(result['pptx_path']):
@@ -351,7 +355,8 @@ def display_results(result, video_filename, settings):
                 data=f,
                 file_name=f"{os.path.splitext(video_filename)[0]}_presentation.pptx",
                 mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
-                use_container_width=True
+                use_container_width=True,
+                on_click = "ignore"
             )
 
     # ============ AUDIO ============
@@ -374,7 +379,8 @@ def display_results(result, video_filename, settings):
                             data=audio_bytes,
                             file_name=f"{os.path.splitext(video_filename)[0]}_en.mp3",
                             mime="audio/mpeg",
-                            use_container_width=True
+                            use_container_width=True,
+                            on_click = "ignore"
                         )
                     except Exception as e:
                         st.error(f"Error loading English audio: {str(e)}")
@@ -393,7 +399,8 @@ def display_results(result, video_filename, settings):
                             data=audio_bytes,
                             file_name=f"{os.path.splitext(video_filename)[0]}_{result['target_lang_code']}.mp3",
                             mime="audio/mpeg",
-                            use_container_width=True
+                            use_container_width=True,
+                            on_click = "ignore"
                         )
                     except Exception as e:
                         st.error(f"Error loading translated audio: {str(e)}")
@@ -611,7 +618,8 @@ def main():
                                     data=f,
                                     file_name=f"frames_{os.path.splitext(video_filename)[0]}.zip",
                                     mime="application/zip",
-                                    use_container_width=True
+                                    use_container_width=True,
+                                    on_click = "ignore"
                                 )
 
                             st.markdown("## 🖼️ Frame Gallery")
@@ -660,7 +668,7 @@ def main():
                 clear_uploader_callback()
                 
                 # 4. Rerun
-                
+
                 st.rerun()
         except Exception as e:
             st.error(f"Error loading video: {str(e)}")
