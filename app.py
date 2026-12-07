@@ -426,7 +426,7 @@ def display_results(result, video_filename, settings):
 
 
 def clear_uploader_callback():
-    st.session_state["video_uploader"] = None
+    st.session_state["uploader_key_counter"] += 1
 
 def main():
     """Main application entry point"""
@@ -642,21 +642,26 @@ def main():
             else:
                 st.warning("⚠️ Video duration is 0. Cannot display timeline.")
 
-            if st.button("🗑️ Clear Video", use_container_width=True, on_click=clear_uploader_callback):
+            if st.button("🗑️ Clear Video", use_container_width=True):
+                # 1. Delete the file
                 if video_path and os.path.exists(video_path):
                     try:
                         os.unlink(video_path)
                     except Exception:
                         pass
                 
-                # Clear any lingering results
+                # 2. Clear lingering results
                 if "prev_outputs" in st.session_state:
                     st.session_state["prev_outputs"] = []
                 if "prev_zips" in st.session_state:
                     st.session_state["prev_zips"] = []
                 
+                # 3. Trigger the key change to reset the uploader
+                clear_uploader_callback()
+                
+                # 4. Rerun
+                
                 st.rerun()
-
         except Exception as e:
             st.error(f"Error loading video: {str(e)}")
             if video_path and os.path.exists(video_path):

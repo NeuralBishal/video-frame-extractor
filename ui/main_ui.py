@@ -44,11 +44,16 @@ def render_video_input():
     """Render video input section - File Upload Only"""
     st.markdown("## 📁 Upload Video")
 
+    # Initialize a counter for the uploader key if it doesn't exist
+    if "uploader_key_counter" not in st.session_state:
+        st.session_state["uploader_key_counter"] = 0
+
+    # Use the counter in the key. When the counter changes, the widget resets.
     uploaded_file = st.file_uploader(
         "Choose a video file",
         type=['mp4', 'avi', 'mov', 'mkv', 'webm', 'flv', 'm4v'],
         help="Supported formats: MP4, AVI, MOV, MKV, WEBM, FLV",
-        key="video_uploader"
+        key=f"video_uploader_{st.session_state['uploader_key_counter']}"
     )
 
     video_path = None
@@ -56,7 +61,6 @@ def render_video_input():
 
     if uploaded_file:
         with st.spinner("Loading video..."):
-            # Preserve original extension so ffmpeg/OpenCV detect the format correctly
             ext = os.path.splitext(uploaded_file.name)[1] or ".mp4"
             tfile = tempfile.NamedTemporaryFile(delete=False, suffix=ext)
             tfile.write(uploaded_file.read())
@@ -65,7 +69,6 @@ def render_video_input():
         success_badge(f"✅ Loaded: {uploaded_file.name}")
 
     return video_path, video_filename
-
 
 def render_video_info(video_info):
     """Render video information"""
