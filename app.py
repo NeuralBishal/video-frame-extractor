@@ -154,7 +154,12 @@ def process_video_to_text(video_path, video_filename, settings):
         )
         segments = result["segments"]
         full_text = result["text"]
-
+        detected_lang = result.get("detected_language", source_lang)  # <--- NEW
+        
+        # If source was "auto", use the detected language for the rest of the pipeline
+        if source_lang == "auto" and detected_lang != "unknown":
+            st.info(f"🌐 Auto-detected source language: {get_language_name(detected_lang)}")
+            source_lang = detected_lang  # Override 'auto' with the real language
         progress_text.text("📊 Processing content...")
 
         if simplify_text_flag:

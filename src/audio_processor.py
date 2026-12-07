@@ -107,10 +107,11 @@ def transcribe_audio(audio_path, language=None, model="whisper-large-v3"):
                 "end": float(result.get("duration", 0)),
                 "text": result.get("text", "").strip(),
             }]
-
+        detected_language = result.get("language", "unknown")
         return {
             "text": result.get("text", "").strip(),
             "segments": segments,
+            "detected_language": detected_language,
         }
 
     except requests.exceptions.Timeout:
