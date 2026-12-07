@@ -189,7 +189,6 @@ def render_sidebar():
             value=85,
         )
 
-        # Initialize resize vars BEFORE the expander (fixes locals() hack)
         resize_frames = False
         resize_width = 1280
         resize_height = 720
@@ -218,11 +217,21 @@ def render_sidebar():
         st.markdown("---")
         st.markdown("### 🌐 Language Settings")
 
+        # ============================================
+        # NEW: Dedicated Auto-Detect Checkbox
+        # ============================================
         st.markdown("#### 🎯 Source Language")
         st.caption("Language spoken in the video")
-        source_lang_code = render_language_selector(
-            "Source Language", "source", include_auto=True
-        )
+        
+        auto_detect = st.checkbox("🔍 Auto-Detect Source Language", value=True)
+        
+        if auto_detect:
+            source_lang_code = "auto"
+            st.info("Groq Whisper will automatically identify the spoken language.")
+        else:
+            source_lang_code = render_language_selector(
+                "Source Language", "source", include_auto=False
+            )
 
         st.markdown("---")
 
