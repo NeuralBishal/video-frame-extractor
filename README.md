@@ -2,18 +2,18 @@
   <br/>
   <h1>🎬📸🎥 VIDEO FRAME EXTRACTOR PRO 🎥📸🎬</h1>
   <p>
-    <strong>Extract frames • 270+ Languages • AI Transcription • Generate Documents • Watch & Learn</strong>
+    <strong>Extract frames • 100+ Languages • AI Transcription • Generate Documents • Watch & Learn</strong>
   </p>
   <br/>
 </div>
 
-[![Render App](https://video-frame-extractor-1pzj.onrender.com)
-[![GitHub stars](https://img.shields.io/github/stars/NeuralBishal/video-frame-extractor)](https://github.com/NeuralBishal/video-frame-extractor/stargazers)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-blue?style=for-the-badge&logo=render)](https://video-frame-extractor-1pzj.onrender.com)
+[![GitHub stars](https://img.shields.io/github/stars/NeuralBishal/video-frame-extractor?style=for-the-badge)](https://github.com/NeuralBishal/video-frame-extractor/stargazers)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg?style=for-the-badge)](https://opensource.org/licenses/Apache-2.0)
 
 # 🎬 Video Frame Extractor Pro
 
-A powerful, production-ready web application that extracts frames from videos, generates AI-powered subtitles in 270+ languages, creates structured documents (PDF/PPTX), and helps students and MSMEs overcome language barriers. Built with **Streamlit**, **OpenCV**, and **OpenAI Whisper**.
+A powerful, production-ready web application that extracts frames from videos, generates AI-powered subtitles in 100+ languages, creates structured documents (PDF/PPTX), and helps students and MSMEs overcome language barriers. Built with **Streamlit**, **OpenCV**, **Groq API (GPT-OSS 120B + Whisper)** and **Docker**.
 
 ## 🚀 Live Demo
 
@@ -21,30 +21,11 @@ A powerful, production-ready web application that extracts frames from videos, g
 
 ## ✨ What's New!
 
-### 🌍 270+ Language Support
+### 🌍 100+ Language Support
 - **Complete Language Categories**: Indian, European, East Asian, African, Middle Eastern, Americas, and more
 - **Regional Organization**: Languages organized by region for easy discovery
 - **Language Flags**: Visual indicators for each language
 - **Auto-detect**: Automatically detect source language from video
-
-### 🎙️ AI-Powered Video-to-Text
-- **AI Transcription**: Powered by OpenAI Whisper for accurate lecture and video transcription
-- **Multilingual Translation**: Translate content into 270+ languages
-- **Plain English Simplification**: Converts complex academic language to easy-to-understand English
-- **Structured Documents**: Generate PDF and PPTX from video content
-- **Audio Generation**: Create audio files in target languages (gTTS)
-
-### 🎬 Video Frame Extraction
-- **Video Player**: Watch videos directly in the app
-- **Timeline Selection**: Select exact start/end times with sliders
-- **Visual Timeline Bar**: See your selected range graphically
-- **Real-time Frame Count**: Know exactly how many frames will extract
-
-### 📄 Document Generation
-- **PDF Generation**: LaTeX-style structured documents with sections
-- **PPTX Generation**: Professional presentations with key points
-- **SRT Subtitles**: Download subtitles for media players
-- **TXT Transcripts**: Plain text for notes and study
 
 ## 💖 Support
 
@@ -104,16 +85,20 @@ Video Frame Extractor Pro is a web-based tool that helps students, professionals
 
 ## ✨ Key Features
 
+### 🌍 100+ Language Support
+- **Auto-Detect**: Automatically identifies the spoken language on upload if selected auto source selection
+- **Complete Language Categories**: Indian, European, East Asian, African, Middle Eastern, Americas, and more
+- **Literal Audio Translation**: Generates audio that matches the exact dialogue, not a summary
+- **Multi-Download Support**: Download all documents at once without page refresh
+
 ### 🌍 Language Support (NEW!)
-- 🗺️ **270+ Languages**: Complete global language coverage
 - 📂 **Regional Categories**: Indian, European, East Asian, African, Middle Eastern, Americas, and more
 - 🏳️ **Language Flags**: Visual identification for each language
-- 🔍 **Auto-detect**: Automatically detect source language from video
 - 🎯 **Two-Level Selection**: Choose region first, then language
 
 ### 🎙️ AI-Powered Video-to-Text (NEW!)
 - 🎯 **AI Transcription**: OpenAI Whisper for accurate speech recognition
-- 🌐 **Multilingual Translation**: Translate to 270+ languages
+- 🌐 **Multilingual Translation**: Translate to 100+ languages
 - 📝 **Plain English Simplification**: Complex → Simple English
 - 📄 **Document Generation**: PDF (LaTeX-style) and PPTX
 - 🎵 **Audio Generation**: Text-to-speech in target languages
@@ -209,44 +194,30 @@ text
 
 ## 🏗️ Technical Architecture
 
-### Technology Stack
-
-| Layer | Technology | Purpose |
-|-------|------------|---------|
-| Frontend | Streamlit | Web interface, video player |
-| Backend | Python 3.10+ | Core processing logic |
-| Computer Vision | OpenCV 4.8+ | Frame extraction |
-| AI/ML | OpenAI Whisper | Speech-to-text transcription |
-| Translation | Deep-Translator | Multilingual translation |
-| TTS | gTTS | Text-to-speech generation |
-| Audio Processing | FFmpeg | Audio extraction |
-| Document Generation | ReportLab, Python-PPTX | PDF, PPTX creation |
-| Deployment | Streamlit Cloud | Hosting |
-
 ### Project Structure
 video-frame-extractor/
-├── app.py # Main application
-├── requirements.txt # Python dependencies
-├── packages.txt # System dependencies (ffmpeg)
-├── README.md # Documentation
-├── .gitignore # Git ignore rules
 ├── src/
-│ ├── audio_processor.py # Audio extraction & TTS
-│ ├── video_processor.py # Frame extraction
-│ ├── text_processor.py # Text structuring
-│ ├── document_generator.py # PDF & PPTX
-│ └── utils.py # Utilities
-└── ui/
-├── sidebar.py # Settings sidebar
-├── main_ui.py # Main interface
-└── components.py # Reusable components
+│   ├── audio_processor.py     # Groq Whisper + literal translation
+│   ├── video_processor.py     # Frame extraction
+│   ├── text_processor.py      # AI structuring
+│   ├── document_generator.py  # PDF, PPTX, Graphviz
+│   ├── fonts/                 # NotoSans for Unicode
+│   └── utils.py               # Utilities
+├── ui/
+│   ├── sidebar.py             # Settings + Auto-detect
+│   ├── main_ui.py             # Upload UI
+│   └── components.py          # Reusable components
+├── Dockerfile                 # Render deployment
+├── .streamlit/config.toml     # CORS/XSRF for Render
+├── requirements.txt
+└── app.py
 
 text
 
 ## 💻 Installation
 
 ### Local Development
-```bash
+
 # Clone the repository
 git clone https://github.com/NeuralBishal/video-frame-extractor.git
 cd video-frame-extractor
@@ -272,25 +243,23 @@ streamlit run app.py
 # Open browser to http://localhost:8501
 GPU Acceleration (Optional)
 bash
-# For NVIDIA GPUs (RTX 30xx series recommended)
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
-📚 Usage Guide
+
+## 📚 Usage Guide
 Step-by-Step Tutorial
-Step 1: Upload Video
+
+# Step 1: Upload Video
 Click "Upload Video File" to upload from your computer
 
-OR provide a video URL
-
-Step 2: Configure Language Settings (NEW!)
+# Step 2: Configure Language Settings (NEW!)
 Source Language: Select the language spoken in the video (or use auto-detect)
 
-Target Language: Choose your preferred language from 270+ options
+Target Language: Choose your preferred language from 100+ options
 
 Browse by region: Indian, European, East Asian, African, etc.
 
 Language flags help identify each language
 
-Step 3: Generate Documents & Audio (NEW!)
+# Step 3: Generate Documents & Audio
 Enable/Disable:
 
 📄 PDF Generation
@@ -308,24 +277,25 @@ AI transcription
 Translation to target language
 Document generation
 Audio generation (if enabled)
-Step 4: Select Time Range for Frames
+
+# Step 4: Select Time Range for Frames
 Watch your video in the built-in player
 
 Use "Start Time" and "End Time" sliders
 
 Watch the visual timeline bar update in real-time
 
-Step 5: Configure Frame Settings
-Adjust extraction parameters in the sidebar
-
+# Step 5: Configure Frame Settings
+Adjust extraction parameters in the sidebar 
+***Imp: you can also choose number of frames you want from advanced options and resize the frames from the resize frames option**
 See estimated frames update automatically
 
-Step 6: Extract Frames
+# Step 6: Extract Frames
 Click "START EXTRACTION"
 
 Watch real-time progress and frame previews
 
-Step 7: Download Everything!
+# Step 7: Download Everything!
 🎵 Audio files (MP3)
 
 📄 PDF documents
@@ -338,7 +308,8 @@ Step 7: Download Everything!
 
 🖼️ ZIP of all frames
 
-🎛️ Settings Explanation
+# Settings Explanation
+
 Language Settings (NEW!)
 Setting	Description
 Source Language	Language spoken in the video (auto-detect available)
@@ -366,57 +337,58 @@ End Time	Where to stop extraction	25.0 seconds
 Audio Settings
 Setting	Range	Default	Description
 Audio Speed	50-200%	100%	Adjust TTS speed
-🎯 Use Cases
-1. International Students (NEW!)
+
+### 🎯 Use Cases
+# 1. International Students (NEW!)
 Challenge: Difficulty understanding professors with strong accents
 
 Solution: Transcribe and translate to native language
 
 Result: Clear understanding of every lecture in your preferred language
 
-2. MSME Content Creation (NEW!)
+# 2. MSME Content Creation (NEW!)
 Challenge: Creating multilingual content is expensive
 
 Solution: One video → Multiple languages → Multiple formats
 
 Result: Reach wider audience with minimal cost
 
-3. Lecture Review & Note-Taking (NEW!)
+# 3. Lecture Review & Note-Taking (NEW!)
 Challenge: Taking notes while watching lectures
 
 Solution: Generate PDF/PPTX with structured content
 
 Result: Complete lecture notes ready for review
 
-4. Security Footage Analysis
+# 4. Security Footage Analysis
 Timeline: Select suspicious time range
 
 Interval: 300 (1 frame every 10 seconds)
 
 Result: Compact review of relevant footage
 
-5. Sports Highlights
+# 5. Sports Highlights
 Timeline: Select goal/play time range
 
 Interval: 1 (every frame)
 
 Result: Everything from key plays
 
-6. Machine Learning Dataset
+# 6. Machine Learning Dataset
 Timeline: Full video or specific scenes
 
 Interval: 30
 
 Result: Standardized training images
 
-7. Content Accessibility
+# 7. Content Accessibility
 Challenge: Making content accessible to all
 
 Solution: Transcribe, translate, generate audio
 
 Result: Content available in multiple languages and formats
 
-📊 Performance Metrics
+# 📊 Performance Metrics
 Processing Speed
 Resolution	FPS (processing)	Time for 30s video
 480p (854×480)	150-200 fps	~0.15 sec
@@ -445,17 +417,17 @@ Max file upload	200MB
 Max frames	10,000
 Processing timeout	5 minutes
 Simultaneous users	Unlimited
-⚠️ Limitations
+
+# ⚠️ Limitations
 Current Constraints
 Limitation	Impact	Workaround
 200MB file size	Can't process long videos	Use URL input
 No database	No saved history	Track downloads manually
 Stateless	No resume capability	Process in segments
 Single video	No batch processing	Process sequentially
-Known Issues
-Large videos (>200MB): Must use URL method
 
-Exotic codecs: May fail to open
+# Known Issues
+Large videos (>200MB): not supported currently
 
 Transcription accuracy: Depends on audio quality
 
@@ -463,73 +435,66 @@ Variable framerate: Estimate may be inaccurate
 
 gTTS limitations: Some languages may use English fallback
 
-🔮 Future Enhancements
-Planned Features
+## 🔮 Future Enhancements
+# Planned Features
+
 PNG format support (lossless extraction)
-
-Batch processing (multiple videos)
-
-Custom output naming patterns
-
-Watermark overlay on frames
-
-Scene detection (extract only on changes)
 
 Facial recognition in frames
 
-Keyboard shortcuts
+Real-time translation
 
-Real-time translation to multiple languages
 
-Vocabulary highlighting
+# Under Consideration
+User google account log in
 
-Under Consideration
-User accounts with Supabase
+Extraction history (NeonDB)
 
-Extraction history (database)
-
-Cloud storage integration (S3, Google Drive)
+Cloud storage integration (Cloudflare r2)
 
 API endpoint for programmatic access
 
-Mobile app (React Native)
+### Backend Libraries
 
-🛠️ Tech Stack Details
-Backend Libraries
-python
+
 # Core dependencies
-streamlit==1.28.0         # Web framework & UI
+streamlit==1.38.0         # Web framework & UI
 opencv-python-headless    # Video I/O & processing
-numpy>=1.24.0            # Array operations
-Pillow>=10.0.0           # Image encoding
+numpy>=1.24.0             # Array operations
+Pillow>=10.0.0            # Image encoding
 
-# AI & Audio Processing
-openai-whisper>=20231117  # Speech-to-text transcription
-deep-translator>=1.11.4   # Translation
-gTTS>=2.3.0              # Text-to-speech
-pydub>=0.25.1            # Audio processing
-SpeechRecognition>=3.10.0 # Speech recognition
+# AI & Audio Processing (Groq Powered)
+groq-api                  # GPT-OSS 120B & Whisper API for inference
+deep-translator>=1.11.4   # Fallback translation
+gTTS>=2.3.0               # Text-to-speech
+pydub>=0.25.1             # Audio processing
 
 # Document Generation
-python-pptx>=0.6.21      # PowerPoint generation
-reportlab>=4.0.0         # PDF generation
+python-pptx>=0.6.21       # PowerPoint generation
+reportlab>=4.0.0          # PDF generation
+xhtml2pdf                 # HTML-to-PDF for styling
+markdown2                 # Parsing markdown
+graphviz                  # Flowchart generation
 
 # System dependencies
-ffmpeg                   # Audio extraction
-🌐 Deployment
-Deployed on Streamlit Cloud
-URL: https://video-frame-extractor-ypuahusgncnfuzp5ekdebd.streamlit.app
+ffmpeg                    # Audio extraction
+graphviz                  # System level graphviz binaries
+curl                      # Healthcheck
+
+# 🌐 Deployment
+Deployed on Render via Docker 
+URL: https://video-frame-extractor-1pzj.onrender.com
 
 Deployment Process
-bash
+
 # 1. Push to GitHub
 git add .
-git commit -m "Deploy video frame extractor with 270+ languages"
+git commit -m "Deploy video frame extractor with 100+ languages"
 git push origin main
 
-# 2. Streamlit Cloud auto-detects and deploys
+# 2. Render Cloud auto-detects and deploys
 # 3. Wait 2-3 minutes for build
-# 4. App live at streamlit.app URL
+# 4. App live at render url
 Environment Variables (Optional)
 toml
 # .streamlit/secrets.toml
@@ -547,19 +512,12 @@ Push to branch (git push origin feature/AmazingFeature)
 
 Open Pull Request
 
-Development Setup
-bash
-git clone https://github.com/NeuralBishal/video-frame-extractor.git
-cd video-frame-extractor
-conda create -n video_extractor python=3.10
-conda activate video_extractor
-pip install -r requirements.txt
-conda install -c conda-forge ffmpeg
-streamlit run app.py
+### Development Setup
+
 📝 License
 MIT License - Free to use, modify, and distribute.
 
-👨‍💻 Author
+# 👨‍💻 Author
 Bishal Majumdar
 
 GitHub: @NeuralBishal
@@ -568,10 +526,10 @@ LinkedIn: Neural Bishal
 
 Project Link: https://github.com/NeuralBishal/video-frame-extractor
 
-Live Demo: https://video-frame-extractor-ypuahusgncnfuzp5ekdebd.streamlit.app
+Live Demo: https://video-frame-extractor-1pzj.onrender.com
 
-🙏 Acknowledgments
-OpenAI Whisper - AI-powered speech recognition
+# 🤝 Acknowledgments
+OpenAI Whisper + Groq(GPT/oss-120B) - AI-powered speech recognition
 
 OpenCV Team - Computer vision library
 
@@ -581,24 +539,25 @@ FFmpeg - Audio processing
 
 GitHub - Version control & hosting
 
-Streamlit Cloud - Free deployment platform
+Docker - For containerization so that everything works same on every platform
 
-📧 Support
+Render - Free deployment platform(free tier)
+
+
+
+# 📧 Support
 Issues: GitHub Issues
 
 Discussions: GitHub Discussions
 
-🎯 Key Statistics
+# 🎯 Key Statistics
 Metric	Value
-Total Languages	270+
+Total Languages	100+
 Regional Categories	13
 TTS Supported	100+
-Lines of Code	~1000
-Dependencies	10+
 Processing Speed	50-200 fps
 Document Formats	PDF, PPTX, SRT, TXT, MP3
 Max File Size	200MB
 Supported Formats	6 video formats
-Made with ❤️ using OpenCV, Whisper, Streamlit & GPT
 
-Empowering education through AI-powered video processing! 🚀
+# Empowering education through AI-powered video processing! 🚀
