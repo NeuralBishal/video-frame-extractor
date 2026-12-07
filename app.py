@@ -528,9 +528,13 @@ def main():
             # ============================================
             # DYNAMIC LANGUAGE SUMMARY BOX
             # ============================================
-            if settings['source_lang'] == 'auto' and 'detected_lang_name' in st.session_state:
-                source_display = f"🔍 Auto-detected ({st.session_state['detected_lang_flag']} {st.session_state['detected_lang_name']})"
+            if settings['source_lang'] == 'auto':
+                if 'detected_lang_name' in st.session_state:
+                    source_display = f"🔍 Auto-detected ({st.session_state['detected_lang_flag']} {st.session_state['detected_lang_name']})"
+                else:
+                    source_display = "🔍 Auto-Detect (Pending Upload...)"
             else:
+                source_flag = get_language_flag(settings['source_lang'])
                 source_display = f"{source_flag} {get_language_name(settings['source_lang'])}"
 
             st.markdown(f"""

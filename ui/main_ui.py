@@ -7,7 +7,12 @@ import tempfile
 import time
 
 from src.utils import check_ffmpeg
-from src.audio_processor import transcribe_audio, extract_audio_from_video
+from src.audio_processor import (
+    transcribe_audio, 
+    extract_audio_from_video,
+    get_language_name,
+    get_language_flag
+)
 from src.video_processor import *
 from src.text_processor import *
 from src.document_generator import *
@@ -67,6 +72,26 @@ def render_video_input():
             video_path = tfile.name
             video_filename = uploaded_file.name
         success_badge(f"✅ Loaded: {uploaded_file.name}")
+
+        # ============================================
+        # NEW: Detect language immediately on upload
+        # ============================================
+        if st.session_state.get('detected_lang_name') is None:
+            with st.spinner("🔍 Detecting spoken language..."):
+                try:
+                    audio_path = extract_audio_from_video(video_path)
+                    if audio_path and os.path.exists(audio_path):
+                        result = transcribe_audio(audio_path, language=None)
+                        detected_lang = result.get("detected_language", "unknown")
+                        
+                        if detected_lang != "unknown":
+                            st.session_state["detected_lang_name"] = get_language_name(detected_lang)
+                            st.session_state["detected_lang_flag"] = get_language_flag(detected_lang)
+                            
+                        if os.path.exists(audio_path):
+                            os.unlink(audio_path)
+                except Exception as e:
+                    st.warning(f"Could not pre-detect language: {str(e)}")
 
     return video_path, video_filename
 
